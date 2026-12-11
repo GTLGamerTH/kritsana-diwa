@@ -1,0 +1,1969 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Sakolput EiEi</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Prompt:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --primary: #7c3aed;
+      --primary-dark: #5b21b6;
+      --primary-soft: #ede9fe;
+      --bg-gradient: linear-gradient(160deg, #2e1065 0%, #581c87 45%, #7e22ce 100%);
+      --card-bg: rgba(255, 255, 255, 0.96);
+      --subcard-bg: #f5f3ff;
+      --text-main: #1f1635;
+      --text-muted: #6b5e85;
+      --radius-lg: 22px;
+      --radius-md: 16px;
+      --card-blur: 0px;
+      --card-border: rgba(255, 255, 255, 0.55);
+      --card-shadow: 0 10px 26px rgba(24, 9, 51, 0.24);
+      --glow-color: rgba(168, 85, 247, 0.45);
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: 'Prompt', sans-serif;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    body {
+      min-height: 100vh;
+      background: var(--bg-gradient);
+      background-size: cover;
+      background-position: center;
+      background-attachment: fixed;
+      color: var(--text-main);
+      display: flex;
+      justify-content: center;
+      padding: 16px 14px 96px;
+      position: relative;
+      overflow-x: hidden;
+      transition: background 0.35s ease, color 0.25s ease;
+    }
+
+    /* พื้นหลังรูปภาพ / วอลเปเปอร์ที่ตั้งค่าได้ */
+    .bg-wallpaper-layer {
+      position: fixed;
+      inset: 0;
+      z-index: 0;
+      pointer-events: none;
+      background-size: cover;
+      background-position: center;
+      background-repeat: no-repeat;
+      opacity: 0;
+      transition: opacity 0.35s ease, filter 0.35s ease;
+    }
+
+    .bg-wallpaper-layer.active {
+      opacity: 1;
+    }
+
+    .bg-overlay-layer {
+      position: fixed;
+      inset: 0;
+      z-index: 1;
+      pointer-events: none;
+      background: rgba(18, 6, 42, 0.35);
+      transition: background 0.3s ease;
+    }
+
+    /* เลเยอร์เอฟเฟคอนุภาค / วิบวับ / หิมะ / วงแสง */
+    .fx-canvas {
+      position: fixed;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      z-index: 999;
+      pointer-events: none;
+    }
+
+    .container {
+      width: 100%;
+      max-width: 430px;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+      position: relative;
+      z-index: 5;
+    }
+
+    /* สไตล์การ์ด / ตกแต่งสวยๆ */
+    .glass-surface {
+      background: var(--card-bg);
+      backdrop-filter: blur(var(--card-blur));
+      -webkit-backdrop-filter: blur(var(--card-blur));
+      border: 1px solid var(--card-border);
+      box-shadow: var(--card-shadow);
+    }
+
+    body.style-neon .glass-surface {
+      border: 1px solid rgba(216, 180, 254, 0.75);
+      box-shadow: 0 0 18px var(--glow-color), 0 10px 26px rgba(15, 4, 38, 0.35);
+    }
+
+    body.style-soft .top-bar,
+    body.style-soft .announce-card,
+    body.style-soft .menu-card,
+    body.style-soft .content-card {
+      border-radius: 28px;
+    }
+
+    body.style-sharp .top-bar,
+    body.style-sharp .announce-card,
+    body.style-sharp .menu-card,
+    body.style-sharp .content-card {
+      border-radius: 12px;
+    }
+
+    /* แถบสถานะด้านบน */
+    .top-bar {
+      border-radius: var(--radius-lg);
+      padding: 14px 18px;
+    }
+
+    .status-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 12px;
+      color: var(--text-muted);
+      margin-bottom: 6px;
+    }
+
+    .status-icons {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .brand-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .brand-title {
+      font-size: 18px;
+      font-weight: 700;
+      color: var(--text-main);
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .brand-date {
+      font-size: 12px;
+      color: var(--text-muted);
+      margin-top: 2px;
+    }
+
+    .mini-icons {
+      display: flex;
+      gap: 10px;
+      color: var(--primary);
+      font-size: 16px;
+      align-items: center;
+    }
+
+    /* ระบบสลับหน้า */
+    .page {
+      display: none;
+      flex-direction: column;
+      gap: 14px;
+      animation: fadeIn 0.24s ease;
+    }
+
+    .page.active {
+      display: flex;
+    }
+
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(8px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    /* แบนเนอร์หลัก */
+    .banner-card {
+      width: 100%;
+      min-height: 185px;
+      max-height: 240px;
+      border-radius: var(--radius-lg);
+      overflow: hidden;
+      background: linear-gradient(135deg, var(--primary), #c084fc);
+      box-shadow: var(--card-shadow);
+      position: relative;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .banner-card img {
+      width: 100%;
+      height: 195px;
+      object-fit: cover;
+      display: block;
+    }
+
+    .banner-placeholder {
+      text-align: center;
+      color: #ffffff;
+      padding: 20px;
+      position: relative;
+      z-index: 2;
+    }
+
+    .banner-placeholder h2 {
+      font-size: 24px;
+      font-weight: 700;
+      letter-spacing: 0.5px;
+      text-shadow: 0 2px 10px rgba(0, 0, 0, 0.25);
+    }
+
+    .banner-placeholder p {
+      font-size: 13.5px;
+      opacity: 0.94;
+      margin-top: 4px;
+    }
+
+    /* กล่องประกาศ */
+    .announce-card {
+      border-radius: var(--radius-lg);
+      padding: 18px 16px;
+      text-align: center;
+    }
+
+    .badge {
+      display: inline-block;
+      background: var(--primary);
+      color: #ffffff;
+      font-size: 12px;
+      font-weight: 500;
+      padding: 4px 16px;
+      border-radius: 999px;
+      margin-bottom: 10px;
+      box-shadow: 0 4px 12px var(--glow-color);
+    }
+
+    .announce-card h1 {
+      font-size: 21px;
+      font-weight: 700;
+      color: var(--text-main);
+    }
+
+    .announce-card p {
+      font-size: 14px;
+      color: var(--text-muted);
+      margin-top: 4px;
+    }
+
+    /* เมนูการ์ด */
+    .menu-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
+    }
+
+    .menu-card {
+      border-radius: var(--radius-lg);
+      padding: 18px 16px;
+      cursor: pointer;
+      transition: transform 0.16s ease, box-shadow 0.16s ease;
+      border: 1px solid var(--card-border);
+      text-align: left;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .menu-card:hover {
+      transform: translateY(-2px);
+    }
+
+    .menu-card:active {
+      transform: scale(0.97);
+    }
+
+    .menu-card.full {
+      grid-column: span 2;
+      flex-direction: row;
+      align-items: center;
+      gap: 14px;
+    }
+
+    .icon-box {
+      width: 42px;
+      height: 42px;
+      border-radius: 50%;
+      background: var(--primary-soft);
+      color: var(--primary);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+      font-weight: 700;
+    }
+
+    .menu-title {
+      font-size: 16px;
+      font-weight: 700;
+      color: var(--text-main);
+    }
+
+    .menu-sub {
+      font-size: 12px;
+      color: var(--text-muted);
+      margin-top: 2px;
+    }
+
+    /* หัวหน้าย่อย + ปุ่มย้อนกลับ */
+    .sub-header {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      color: #ffffff;
+      padding: 4px 2px;
+      text-shadow: 0 2px 10px rgba(0, 0, 0, 0.35);
+    }
+
+    .back-btn {
+      width: 38px;
+      height: 38px;
+      border-radius: 50%;
+      background: var(--card-bg);
+      color: var(--primary);
+      border: none;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.22);
+      flex-shrink: 0;
+    }
+
+    .sub-header h2 {
+      font-size: 20px;
+      font-weight: 700;
+      line-height: 1.2;
+    }
+
+    .sub-header span {
+      font-size: 12px;
+      opacity: 0.9;
+    }
+
+    /* การ์ดเนื้อหาด้านใน */
+    .content-card {
+      border-radius: var(--radius-lg);
+      padding: 18px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .section-label {
+      font-size: 15px;
+      font-weight: 700;
+      color: var(--text-main);
+    }
+
+    /* หน้าชำระเงิน */
+    .pay-item {
+      background: var(--subcard-bg);
+      border-radius: var(--radius-md);
+      padding: 14px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .pay-bank {
+      font-size: 12.5px;
+      color: var(--primary);
+      font-weight: 700;
+    }
+
+    .pay-number {
+      font-size: 17px;
+      font-weight: 700;
+      color: var(--text-main);
+      margin: 2px 0;
+      word-break: break-all;
+    }
+
+    .pay-name {
+      font-size: 13px;
+      color: var(--text-muted);
+    }
+
+    .fee-note {
+      background: #fef3c7;
+      border: 1px solid #fde68a;
+      color: #92400e;
+      border-radius: 12px;
+      padding: 10px 12px;
+      font-size: 12.5px;
+      line-height: 1.55;
+    }
+
+    .copy-btn {
+      background: var(--primary);
+      color: #ffffff;
+      border: none;
+      border-radius: 999px;
+      padding: 8px 14px;
+      font-size: 12px;
+      font-weight: 500;
+      cursor: pointer;
+      flex-shrink: 0;
+    }
+
+    .copy-btn:active {
+      background: var(--primary-dark);
+    }
+
+    .qr-box {
+      background: #ffffff;
+      border: 2px dashed #ddd6fe;
+      border-radius: var(--radius-md);
+      padding: 14px;
+      text-align: center;
+    }
+
+    .qr-box img {
+      max-width: 220px;
+      width: 100%;
+      border-radius: 12px;
+      display: inline-block;
+    }
+
+    .qr-placeholder {
+      padding: 20px 12px;
+      color: var(--text-muted);
+      font-size: 13px;
+    }
+
+    /* หน้ากฎกติกา (Accordion) */
+    .accordion-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      cursor: pointer;
+      font-size: 15px;
+      font-weight: 700;
+      color: var(--text-main);
+    }
+
+    .accordion-title {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .accordion-body {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      margin-top: 4px;
+    }
+
+    .accordion-body.hidden {
+      display: none;
+    }
+
+    .rule-item {
+      background: var(--subcard-bg);
+      padding: 11px 14px;
+      border-radius: 12px;
+      font-size: 13.5px;
+      line-height: 1.55;
+      color: var(--text-main);
+      white-space: pre-line;
+    }
+
+    .rule-highlight {
+      background: var(--primary-soft);
+      border-left: 4px solid var(--primary);
+      padding: 12px 14px;
+      border-radius: 12px;
+      font-size: 13.5px;
+      line-height: 1.6;
+      color: var(--text-main);
+      white-space: pre-line;
+    }
+
+    /* หน้าติดต่อ */
+    .contact-item {
+      background: var(--subcard-bg);
+      border-radius: var(--radius-md);
+      padding: 14px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      text-decoration: none;
+      color: var(--text-main);
+      transition: transform 0.15s ease;
+    }
+
+    .contact-item:active {
+      transform: scale(0.98);
+    }
+
+    .contact-left {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .contact-platform {
+      font-size: 12px;
+      color: var(--text-muted);
+    }
+
+    .contact-handle {
+      font-size: 15px;
+      font-weight: 700;
+    }
+
+    /* กล่องกรอกรหัสผ่านแบบในหน้าเว็บ */
+    .pin-modal-backdrop {
+      display: none;
+      position: fixed;
+      inset: 0;
+      background: rgba(15, 6, 36, 0.68);
+      z-index: 120;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+    }
+
+    .pin-modal-backdrop.show {
+      display: flex;
+    }
+
+    .pin-modal-card {
+      width: 100%;
+      max-width: 340px;
+      background: #ffffff;
+      border-radius: 20px;
+      padding: 20px;
+      box-shadow: 0 14px 36px rgba(0, 0, 0, 0.35);
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .pin-modal-card h3 {
+      font-size: 17px;
+      font-weight: 700;
+      color: var(--text-main);
+    }
+
+    .pin-modal-card p {
+      font-size: 12.5px;
+      color: var(--text-muted);
+    }
+
+    /* ระบบหลังบ้าน (ADMIN) */
+    .admin-group {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .admin-label {
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--text-main);
+    }
+
+    .admin-input, .admin-textarea, .admin-select {
+      width: 100%;
+      padding: 10px 12px;
+      border-radius: 12px;
+      border: 1.5px solid #ddd6fe;
+      background: #ffffff;
+      font-size: 13.5px;
+      color: var(--text-main);
+      outline: none;
+    }
+
+    .admin-input:focus, .admin-textarea:focus, .admin-select:focus {
+      border-color: var(--primary);
+    }
+
+    .admin-textarea {
+      min-height: 110px;
+      resize: vertical;
+      line-height: 1.5;
+    }
+
+    .theme-presets {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 8px;
+    }
+
+    .preset-btn {
+      padding: 8px 6px;
+      border-radius: 12px;
+      border: 2px solid transparent;
+      font-size: 11.5px;
+      font-weight: 600;
+      cursor: pointer;
+      color: #ffffff;
+    }
+
+    .preset-btn.active {
+      border-color: #1f1635;
+      transform: scale(0.97);
+    }
+
+    .style-pills {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+    }
+
+    .style-pill-btn {
+      padding: 8px 6px;
+      border-radius: 12px;
+      border: 1.5px solid #ddd6fe;
+      background: var(--subcard-bg);
+      color: var(--text-main);
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .style-pill-btn.active {
+      background: var(--primary);
+      color: #ffffff;
+      border-color: var(--primary);
+    }
+
+    .range-row {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .range-row input[type="range"] {
+      flex: 1;
+      accent-color: var(--primary);
+    }
+
+    .range-val {
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--primary);
+      min-width: 44px;
+      text-align: right;
+    }
+
+    .btn-row {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+      margin-top: 4px;
+    }
+
+    .save-btn {
+      background: var(--primary);
+      color: #ffffff;
+      border: none;
+      border-radius: 14px;
+      padding: 12px;
+      font-size: 14px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .secondary-btn {
+      background: var(--primary-soft);
+      color: var(--primary);
+      border: none;
+      border-radius: 14px;
+      padding: 11px;
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .danger-btn {
+      background: #fee2e2;
+      color: #b91c1c;
+      border: none;
+      border-radius: 14px;
+      padding: 11px;
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .help-hint {
+      font-size: 11.5px;
+      color: var(--text-muted);
+      line-height: 1.45;
+    }
+
+    /* ปุ่มเพลงลอยมุมขวาล่าง */
+    .music-fab {
+      position: fixed;
+      right: 18px;
+      bottom: 18px;
+      width: 52px;
+      height: 52px;
+      border-radius: 50%;
+      background: var(--primary);
+      color: #ffffff;
+      border: 2px solid rgba(255, 255, 255, 0.85);
+      box-shadow: 0 6px 20px rgba(46, 16, 101, 0.45);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 20px;
+      cursor: pointer;
+      z-index: 50;
+    }
+
+    .music-fab.playing {
+      animation: pulse 1.6s infinite;
+      background: #9333ea;
+    }
+
+    @keyframes pulse {
+      0% { box-shadow: 0 0 0 0 rgba(168, 85, 247, 0.7); }
+      70% { box-shadow: 0 0 0 12px rgba(168, 85, 247, 0); }
+      100% { box-shadow: 0 0 0 0 rgba(168, 85, 247, 0); }
+    }
+
+    #yt-player-wrap {
+      position: fixed;
+      width: 1px;
+      height: 1px;
+      opacity: 0.01;
+      pointer-events: none;
+      bottom: 0;
+      left: 0;
+      overflow: hidden;
+    }
+
+    /* แจ้งเตือน */
+    .toast {
+      position: fixed;
+      top: 20px;
+      left: 50%;
+      transform: translateX(-50%) translateY(-90px);
+      background: #1f1635;
+      color: #ffffff;
+      padding: 10px 20px;
+      border-radius: 999px;
+      font-size: 13px;
+      box-shadow: 0 8px 20px rgba(0, 0, 0, 0.3);
+      transition: transform 0.25s ease;
+      z-index: 150;
+    }
+
+    .toast.show {
+      transform: translateX(-50%) translateY(0);
+    }
+  </style>
+</head>
+<body>
+
+  <!-- เลเยอร์พื้นหลัง & เอฟเฟค -->
+  <div class="bg-wallpaper-layer" id="bg-wallpaper"></div>
+  <div class="bg-overlay-layer" id="bg-overlay"></div>
+  <canvas class="fx-canvas" id="fx-canvas"></canvas>
+
+  <div class="toast" id="toast">บันทึกเรียบร้อยแล้ว</div>
+
+  <!-- กล่องกรอกรหัสผ่านหลังบ้าน -->
+  <div class="pin-modal-backdrop" id="pin-modal">
+    <div class="pin-modal-card">
+      <h3>เข้าสู่ระบบหลังบ้าน</h3>
+      <p>กรอกรหัสผ่านเพื่อแก้ไขข้อมูลหน้าเว็บ (ค่าเริ่มต้น: 1234)</p>
+      <input type="password" id="pin-input" class="admin-input" placeholder="กรอกรหัสผ่าน" onkeydown="if(event.key==='Enter') verifyPin()">
+      <div class="btn-row">
+        <button class="secondary-btn" onclick="closePinModal()">ยกเลิก</button>
+        <button class="save-btn" onclick="verifyPin()">ยืนยัน</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="container">
+    <!-- แถบด้านบน -->
+    <header class="top-bar glass-surface">
+      <div class="status-row">
+        <span id="live-time">22:41:00</span>
+        <div class="status-icons">
+          <span>5G</span>
+          <span>100%</span>
+        </div>
+      </div>
+      <div class="brand-row">
+        <div>
+          <div class="brand-title" id="display-brand-title">Sakolput EiEi 💜</div>
+          <div class="brand-date" id="live-date">วันศุกร์ที่ 11 ธ.ค.</div>
+        </div>
+        <div class="mini-icons">
+          <span onclick="toggleMusic()" style="cursor:pointer;" title="เปิด/ปิดเพลง">♪</span>
+          <span>✦</span>
+          <span>♛</span>
+        </div>
+      </div>
+    </header>
+
+    <!-- 1. หน้าหลัก (HOME) -->
+    <main id="page-home" class="page active">
+      <div class="banner-card" id="banner-box"></div>
+
+      <div class="announce-card glass-surface">
+        <span class="badge" id="display-badge">ประกาศจากทางร้าน</span>
+        <h1 id="display-announce-title">Sakolput EiEi 💜</h1>
+        <p id="display-announce-sub">• กลางเดิมพัน • บริการกลางปลอดภัย 100%</p>
+      </div>
+
+      <div class="menu-grid">
+        <button type="button" class="menu-card glass-surface" onclick="openPage('payment')">
+          <div class="icon-box">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="5" width="20" height="14" rx="2"/><line x1="2" y1="10" x2="22" y2="10"/></svg>
+          </div>
+          <div>
+            <div class="menu-title">Payment</div>
+            <div class="menu-sub">ช่องทางชำระเงิน</div>
+          </div>
+        </button>
+
+        <button type="button" class="menu-card glass-surface" onclick="openPage('contact')">
+          <div class="icon-box">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 11.5a8.38 8.38 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.38 8.38 0 0 1-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.38 8.38 0 0 1 3.8-.9h.5a8.48 8.48 0 0 1 8 8v.5z"/></svg>
+          </div>
+          <div>
+            <div class="menu-title">Contact</div>
+            <div class="menu-sub">ช่องทางติดต่อ</div>
+          </div>
+        </button>
+
+        <button type="button" class="menu-card full glass-surface" onclick="openPage('rules')">
+          <div class="icon-box">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></svg>
+          </div>
+          <div>
+            <div class="menu-title">Rules</div>
+            <div class="menu-sub">แจ้งกฎกลางและกฎการเช็ค</div>
+          </div>
+        </button>
+      </div>
+    </main>
+
+    <!-- 2. หน้าชำระเงิน (PAYMENT) -->
+    <section id="page-payment" class="page">
+      <div class="sub-header">
+        <button type="button" class="back-btn" onclick="openPage('home')">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="15 18 9 12 15 6"/></svg>
+        </button>
+        <div>
+          <h2>Payment</h2>
+          <span>ช่องทางรับเงิน</span>
+        </div>
+      </div>
+
+      <div class="content-card glass-surface">
+        <div class="section-label">บัญชีรับเงิน</div>
+
+        <div class="pay-item">
+          <div>
+            <div class="pay-bank">TrueMoney Wallet</div>
+            <div class="pay-number" id="display-wallet-num">0808308717</div>
+            <div class="pay-name" id="display-wallet-name">สกลพัฒน์</div>
+          </div>
+          <button type="button" class="copy-btn" onclick="copyText(currentData.walletNum)">คัดลอก</button>
+        </div>
+
+        <div class="fee-note" id="display-wallet-fee">
+          <strong>⚠️ ค่าธรรมเนียม Wallet:</strong><br>
+          โอนวอมีค่าธรรมเนียม 1 บาท (+1 แลกฟรีเนียม)
+        </div>
+
+        <div class="pay-item">
+          <div>
+            <div class="pay-bank" id="display-bank-label">ธนาคารกสิกรไทย (KBank)</div>
+            <div class="pay-number" id="display-bank-num">2138612565</div>
+            <div class="pay-name" id="display-bank-name">สกลพัฒน์</div>
+          </div>
+          <button type="button" class="copy-btn" onclick="copyText(currentData.bankNum)">คัดลอก</button>
+        </div>
+
+        <!-- ช่องธนาคารเพิ่มเติมที่พิมพ์ชื่อธนาคารได้เอง -->
+        <div id="custom-bank-list" style="display:flex;flex-direction:column;gap:10px;"></div>
+      </div>
+
+      <div class="content-card glass-surface">
+        <div class="section-label">สแกน QR Code</div>
+        <div class="qr-box" id="qr-box"></div>
+      </div>
+    </section>
+
+    <!-- 3. หน้ากฎกติกา (RULES) -->
+    <section id="page-rules" class="page">
+      <div class="sub-header">
+        <button type="button" class="back-btn" onclick="openPage('home')">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="15 18 9 12 15 6"/></svg>
+        </button>
+        <div>
+          <h2>Rules</h2>
+          <span>• กลางเดิมพัน •</span>
+        </div>
+      </div>
+
+      <div class="content-card glass-surface">
+        <div class="accordion-header" onclick="toggleRule('rule-main', this)">
+          <div class="accordion-title">💜 กฎกลางเดิมพัน</div>
+          <span>▲</span>
+        </div>
+        <div class="accordion-body" id="rule-main"></div>
+      </div>
+
+      <div class="content-card glass-surface">
+        <div class="accordion-header" onclick="toggleRule('rule-dispute', this)">
+          <div class="accordion-title">🙇 จบเกมค้านได้เลย 3 เรื่อง</div>
+          <span>▲</span>
+        </div>
+        <div class="accordion-body" id="rule-dispute"></div>
+      </div>
+
+      <div class="content-card glass-surface">
+        <div class="accordion-header" onclick="toggleRule('rule-check', this)">
+          <div class="accordion-title">👉 กฎการเช็ค</div>
+          <span>▲</span>
+        </div>
+        <div class="accordion-body" id="rule-check"></div>
+      </div>
+    </section>
+
+    <!-- 4. หน้าติดต่อ (CONTACT) -->
+    <section id="page-contact" class="page">
+      <div class="sub-header">
+        <button type="button" class="back-btn" onclick="openPage('home')">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="15 18 9 12 15 6"/></svg>
+        </button>
+        <div>
+          <h2>Contact</h2>
+          <span>ช่องทางติดต่อ</span>
+        </div>
+      </div>
+
+      <div class="content-card glass-surface" id="contact-list"></div>
+    </section>
+
+    <!-- 5. หน้าหลังบ้าน (ADMIN) -->
+    <section id="page-admin" class="page">
+      <div class="sub-header">
+        <button type="button" class="back-btn" onclick="openPage('home')">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="15 18 9 12 15 6"/></svg>
+        </button>
+        <div>
+          <h2>ระบบหลังบ้าน</h2>
+          <span>ตกแต่งธีม พื้นหลัง เอฟเฟค และธนาคาร</span>
+        </div>
+      </div>
+
+      <!-- หมวด 1: ระบบตกแต่งสวยๆ & พื้นหลังเว็บ -->
+      <div class="content-card glass-surface">
+        <div class="section-label">✨ ตกแต่งหน้าเว็บ & พื้นหลัง</div>
+
+        <div class="admin-group">
+          <label class="admin-label">ธีมสีด่วน</label>
+          <div class="theme-presets">
+            <button type="button" class="preset-btn" style="background:#7c3aed" onclick="applyPreset('purple', this)">ม่วงหลัก</button>
+            <button type="button" class="preset-btn" style="background:#db2777" onclick="applyPreset('pink', this)">ชมพูแดง</button>
+            <button type="button" class="preset-btn" style="background:#2563eb" onclick="applyPreset('blue', this)">ฟ้าน้ำเงิน</button>
+            <button type="button" class="preset-btn" style="background:#18181b" onclick="applyPreset('dark', this)">ดำเท่</button>
+          </div>
+        </div>
+
+        <div class="btn-row">
+          <div class="admin-group">
+            <label class="admin-label">สีหลัก</label>
+            <input type="color" id="adm-primary" class="admin-input" style="height:42px;padding:4px;" oninput="livePreviewDecor()">
+          </div>
+          <div class="admin-group">
+            <label class="admin-label">สีพื้นหลังเข้ม</label>
+            <input type="color" id="adm-bg-dark" class="admin-input" style="height:42px;padding:4px;" oninput="livePreviewDecor()">
+          </div>
+        </div>
+
+        <div class="admin-group">
+          <label class="admin-label">ทรงการ์ด / สไตล์กรอบ</label>
+          <div class="style-pills" id="card-style-pills">
+            <button type="button" class="style-pill-btn" data-style="glass" onclick="selectCardStyle('glass', this)">กระจกใส</button>
+            <button type="button" class="style-pill-btn" data-style="neon" onclick="selectCardStyle('neon', this)">เรืองแสง</button>
+            <button type="button" class="style-pill-btn" data-style="soft" onclick="selectCardStyle('soft', this)">โค้งมนละมุน</button>
+          </div>
+        </div>
+
+        <div class="admin-group">
+          <label class="admin-label">ความโปร่งใสของการ์ด</label>
+          <div class="range-row">
+            <input type="range" id="adm-card-opacity" min="55" max="100" step="1" oninput="livePreviewDecor()">
+            <span class="range-val" id="val-card-opacity">96%</span>
+          </div>
+        </div>
+
+        <div class="admin-group">
+          <label class="admin-label">ความเบลอพื้นหลังการ์ด (Glass Blur)</label>
+          <div class="range-row">
+            <input type="range" id="adm-card-blur" min="0" max="18" step="1" oninput="livePreviewDecor()">
+            <span class="range-val" id="val-card-blur">0px</span>
+          </div>
+        </div>
+
+        <div class="admin-group">
+          <label class="admin-label">รูปพื้นหลังทั้งเว็บ (อัปโหลดหรือวางลิงก์รูป)</label>
+          <input type="file" id="adm-bg-file" accept="image/*" class="admin-input" onchange="handleImageUpload(event, 'bg')">
+          <input type="text" id="adm-bg-url" class="admin-input" placeholder="วางลิงก์รูปพื้นหลัง https://... หรือเว้นว่างเพื่อใช้สีไล่ระดับ" oninput="livePreviewDecor()">
+        </div>
+
+        <div class="admin-group">
+          <label class="admin-label">ความมืดชั้นฟิลเตอร์ทับรูปพื้นหลัง</label>
+          <div class="range-row">
+            <input type="range" id="adm-bg-overlay" min="0" max="80" step="5" oninput="livePreviewDecor()">
+            <span class="range-val" id="val-bg-overlay">35%</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- หมวด 2: เอฟเฟคหน้าเว็บ -->
+      <div class="content-card glass-surface">
+        <div class="section-label">🎆 เอฟเฟคหน้าเว็บ</div>
+        <div class="admin-group">
+          <label class="admin-label">เลือกรูปแบบเอฟเฟค</label>
+          <select id="adm-fx-type" class="admin-select" onchange="livePreviewDecor()">
+            <option value="sparkle">✨ วิบวับ / ประกายดาว</option>
+            <option value="snow">❄️ หิมะโปรย / ละอองนุ่ม</option>
+            <option value="bubbles">🫧 ฟองสบู่ลอยขึ้น</option>
+            <option value="sakura">🌸 กลีบดอกไม้ร่วง</option>
+            <option value="none">🚫 ปิดเอฟเฟค</option>
+          </select>
+        </div>
+        <div class="admin-group">
+          <label class="admin-label">ความหนาแน่นของเอฟเฟค</label>
+          <div class="range-row">
+            <input type="range" id="adm-fx-density" min="10" max="70" step="5" oninput="livePreviewDecor()">
+            <span class="range-val" id="val-fx-density">30</span>
+          </div>
+        </div>
+        <div class="admin-group">
+          <label class="admin-label">อิโมจิที่ตก (คั่นด้วยเว้นวรรค เช่น 💜 ✨ ❄️ 🌸 หรือใส่อิโมจิเดียวก็ได้)</label>
+          <input type="text" id="adm-fx-emojis" class="admin-input" placeholder="เช่น 💜 ✦ ✨ หรือ ❄️ ☃️ หรือปล่อยว่างเพื่อใช้เอฟเฟคปกติ" oninput="livePreviewDecor()">
+          <div class="help-hint">ถ้ากรอกอิโมจิไว้ ระบบจะสุ่มอิโมจิเหล่านั้นตกลงมาบนหน้าจอทันที (รองรับทั้งโหมดร่วงลงและลอยขึ้นตามรูปแบบที่เลือก)</div>
+        </div>
+      </div>
+
+      <!-- หมวด 3: แบนเนอร์ & ข้อความหน้าหลัก -->
+      <div class="content-card glass-surface">
+        <div class="section-label">🖼 แบนเนอร์ & ข้อความหน้าหลัก</div>
+        <div class="admin-group">
+          <label class="admin-label">ชื่อหัวเว็บ / ชื่อร้าน</label>
+          <input type="text" id="adm-brand" class="admin-input">
+        </div>
+        <div class="admin-group">
+          <label class="admin-label">คำโปรย / รายละเอียดร้าน</label>
+          <input type="text" id="adm-sub" class="admin-input">
+        </div>
+        <div class="admin-group">
+          <label class="admin-label">รูปแบนเนอร์ (อัปโหลดรูปหรือวางลิงก์รูป)</label>
+          <input type="file" id="adm-banner-file" accept="image/*" class="admin-input" onchange="handleImageUpload(event, 'banner')">
+          <input type="text" id="adm-banner-url" class="admin-input" placeholder="หรือวางลิงก์รูปภาพ https://...">
+        </div>
+      </div>
+
+      <!-- หมวด 4: ช่องทางรับเงิน & พิมพ์ชื่อธนาคารได้เอง -->
+      <div class="content-card glass-surface">
+        <div class="section-label">💳 ช่องทางรับเงิน & ชื่อธนาคาร</div>
+        <div class="btn-row">
+          <div class="admin-group">
+            <label class="admin-label">เบอร์ TrueMoney Wallet</label>
+            <input type="text" id="adm-wallet-num" class="admin-input">
+          </div>
+          <div class="admin-group">
+            <label class="admin-label">ชื่อบัญชี Wallet</label>
+            <input type="text" id="adm-wallet-name" class="admin-input">
+          </div>
+        </div>
+        <div class="admin-group">
+          <label class="admin-label">หมายเหตุค่าธรรมเนียม Wallet</label>
+          <input type="text" id="adm-wallet-fee" class="admin-input">
+        </div>
+
+        <div class="admin-group">
+          <label class="admin-label">ชื่อธนาคารหลัก (พิมพ์ชื่อธนาคารได้เอง)</label>
+          <input type="text" id="adm-bank-label" class="admin-input" placeholder="เช่น ธนาคารกสิกรไทย / ไทยพาณิชย์ / กรุงไทย / PromptPay">
+        </div>
+        <div class="btn-row">
+          <div class="admin-group">
+            <label class="admin-label">เลขบัญชีธนาคาร</label>
+            <input type="text" id="adm-bank-num" class="admin-input">
+          </div>
+          <div class="admin-group">
+            <label class="admin-label">ชื่อบัญชีธนาคาร</label>
+            <input type="text" id="adm-bank-name" class="admin-input">
+          </div>
+        </div>
+
+        <div class="admin-group">
+          <label class="admin-label">บัญชีธนาคารเพิ่มเติม (พิมพ์ชื่อธนาคารได้เอง แยกบรรทัดละ 1 บัญชี)</label>
+          <textarea id="adm-extra-banks" class="admin-textarea" style="min-height:85px;" placeholder="รูปแบบ: ชื่อธนาคาร | เลขบัญชี | ชื่อบัญชี&#10;เช่น: ธนาคารไทยพาณิชย์ (SCB) | 1234567890 | สกลพัฒน์&#10;พร้อมเพย์ | 0808308717 | สกลพัฒน์"></textarea>
+          <div class="help-hint">คั่นข้อมูลแต่ละส่วนด้วยเครื่องหมาย <strong>|</strong> เช่น <code>ธนาคารกรุงไทย | 0987654321 | ชื่อบัญชี</code></div>
+        </div>
+
+        <div class="admin-group">
+          <label class="admin-label">รูป QR Code พร้อมเพย์</label>
+          <input type="file" id="adm-qr-file" accept="image/*" class="admin-input" onchange="handleImageUpload(event, 'qr')">
+          <input type="text" id="adm-qr-url" class="admin-input" placeholder="หรือวางลิงก์รูป QR Code https://...">
+        </div>
+      </div>
+
+      <!-- หมวด 5: ช่องทางติดต่อ -->
+      <div class="content-card glass-surface">
+        <div class="section-label">📞 ช่องทางติดต่อ</div>
+        <div class="admin-group">
+          <label class="admin-label">ชื่อเฟซบุ๊ก / ช่องทางหลัก</label>
+          <input type="text" id="adm-fb-name" class="admin-input">
+        </div>
+        <div class="admin-group">
+          <label class="admin-label">ลิงก์ Facebook</label>
+          <input type="text" id="adm-fb-url" class="admin-input">
+        </div>
+        <div class="admin-group">
+          <label class="admin-label">ช่องทางเพิ่มเติม</label>
+          <input type="text" id="adm-extra-label" class="admin-input" placeholder="เช่น Instagram หรือ Discord">
+        </div>
+        <div class="admin-group">
+          <label class="admin-label">ลิงก์ช่องทางเพิ่มเติม</label>
+          <input type="text" id="adm-extra-url" class="admin-input" placeholder="https://...">
+        </div>
+      </div>
+
+      <!-- หมวด 6: เพลงประกอบหน้าเว็บ -->
+      <div class="content-card glass-surface">
+        <div class="section-label">🎵 เพลงประกอบหน้าเว็บ</div>
+        <div class="admin-group">
+          <label class="admin-label">ลิงก์ YouTube หรือ YouTube Video ID</label>
+          <input type="text" id="adm-music-url" class="admin-input">
+          <div class="help-hint">ใส่ลิงก์ YouTube แบบเต็มหรือแบบสั้นได้เลย ระบบจะดึงรหัสเพลงให้เอง</div>
+        </div>
+      </div>
+
+      <!-- หมวด 7: แก้ไขกฎ -->
+      <div class="content-card glass-surface">
+        <div class="section-label">📜 แก้ไขกฎ (แยกบรรทัดละ 1 ข้อ)</div>
+        <div class="admin-group">
+          <label class="admin-label">กฎกลางเดิมพัน</label>
+          <textarea id="adm-rules-main" class="admin-textarea"></textarea>
+        </div>
+        <div class="admin-group">
+          <label class="admin-label">จบเกมค้านได้เลย 3 เรื่อง</label>
+          <textarea id="adm-rules-dispute" class="admin-textarea" style="min-height:85px;"></textarea>
+        </div>
+        <div class="admin-group">
+          <label class="admin-label">กฎการเช็ค</label>
+          <textarea id="adm-rules-check" class="admin-textarea" style="min-height:95px;"></textarea>
+        </div>
+      </div>
+
+      <!-- หมวด 8: รหัสผ่าน & สำรองข้อมูล -->
+      <div class="content-card glass-surface">
+        <div class="section-label">🔐 รหัสผ่านเข้าหลังบ้าน & สำรองข้อมูล</div>
+        <div class="admin-group">
+          <label class="admin-label">รหัสผ่านหลังบ้าน (ค่าเริ่มต้น: 1234)</label>
+          <input type="text" id="adm-pin" class="admin-input">
+        </div>
+        <button type="button" class="save-btn" onclick="saveAdminSettings()">💾 บันทึกการเปลี่ยนแปลงทั้งหมด</button>
+        <div class="btn-row">
+          <button type="button" class="secondary-btn" onclick="exportConfigJson()">⬇ ส่งออกไฟล์ตั้งค่า (.json)</button>
+          <button type="button" class="secondary-btn" onclick="document.getElementById('import-json-input').click()">⬆ นำเข้าไฟล์ตั้งค่า</button>
+        </div>
+        <input type="file" id="import-json-input" accept=".json" style="display:none" onchange="importConfigJson(event)">
+        <button type="button" class="danger-btn" onclick="resetToDefault()">↺ คืนค่าเริ่มต้นทั้งหมด</button>
+      </div>
+    </section>
+  </div>
+
+  <!-- ตัวเล่นเพลง YouTube -->
+  <div id="yt-player-wrap">
+    <div id="yt-player"></div>
+  </div>
+
+  <!-- ปุ่มเพลงลอยมุมขวาล่าง -->
+  <button type="button" class="music-fab" id="music-btn" onclick="toggleMusic()" title="เปิด/ปิดเพลง">
+    ♪
+  </button>
+
+  <script>
+    const STORAGE_KEY = 'sakolput_eiei_config_v2';
+
+    const DEFAULT_DATA = {
+      pin: '1234',
+      primaryColor: '#7c3aed',
+      bgDarkColor: '#2e1065',
+      cardStyle: 'glass',
+      cardOpacity: 96,
+      cardBlur: 4,
+      bgWallpaper: '',
+      bgOverlay: 35,
+      fxType: 'sparkle',
+      fxDensity: 30,
+      fxEmojis: '',
+      brandTitle: 'Sakolput EiEi 💜',
+      badgeText: 'ประกาศจากทางร้าน',
+      announceSub: '• กลางเดิมพัน • บริการกลางปลอดภัย 100%',
+      bannerImage: '',
+      walletNum: '0808308717',
+      walletName: 'สกลพัฒน์',
+      walletFee: 'โอนวอมีค่าธรรมเนียม 1 บาท (+1 แลกฟรีเนียม)',
+      bankLabel: 'ธนาคารกสิกรไทย (KBank)',
+      bankNum: '2138612565',
+      bankName: 'สกลพัฒน์',
+      extraBanks: '',
+      qrImage: '',
+      fbName: 'Sakolput EiEi',
+      fbUrl: 'https://www.facebook.com/share/1CwXdKAi4Z/',
+      extraLabel: '',
+      extraUrl: '',
+      musicUrl: 'https://youtu.be/jJbSmmPmHNM?si=4Tzz-8TTIYpTxgS7',
+      rulesMain: [
+        '⚠️ ตั้งชื่อกลุ่มแล้วยก หักทีมที่ยก 5',
+        '⚠️ นับปักล่าสุด',
+        '⚠️ สร้างห้องผิดแล้วไม่รู้ ถ้าสร้างผิดไม่หัก ถ้ายินยอมเล่นต่อนับสกอตามปกติ',
+        '⚠️ รีสกอถ้าไม่ได้บอกย้อนเดิมครบ ขอได้แค่เกมที่รี',
+        '⚠️ สกอเท่าคืนได้ (ถ้าไม่แบนคืน)',
+        '⚠️ สกอโดนนำไม่เล่นต่อ 30 นาทีปรับ / สกอนำไม่เล่นต่อคืน',
+        '⚠️ ไม่รับกฎเหลี่ยม (ตัวเล็ก)',
+        '⚠️ กฎเห็นชัด รูปชัด ข้อความชัด นับหมด เช่น (ลีคฮายา)',
+        '⚠️ แบนร่าง แบนสิง แบนคนดู เจอปรับแพ้ ไม่มีหัก 3',
+        '⚠️ แก้ไขข้อความไม่รับทุกกรณี',
+        '⚠️ ค้านไฟล์ดูย้อนเป็นหลัก เช็คเจอปรับ',
+        '⚠️ ช็อตยิงแปลก เช็คไม่เจอรี',
+        '⚠️ ช็อตปกติไม่ปรับ',
+        '⚠️ จบเกมไม่ค้าน 3 น. โอนฝั่งชนะ ⏰',
+        '⚠️ ไม่นับค้านตัวย่อ',
+        '⚠️ แจ้งกฎแล้วฟลัดแชทไม่นับว่าแจ้ง',
+        '⚠️ (ไม่นับอยู่ในกฎ) แจ้งแล้วรับรู้ทั้งคู่ไม่จำเป็นต้องปัก',
+        '⚠️ ดึงคนเล่นไม่ครบ/เกิน สปอนไม่ตั้งชื่อ ปรับแพ้'
+      ].join('\n'),
+      rulesDispute: [
+        'ค้านได้แค่ยกตัวอย่าง:',
+        '• ย้อนติดแชท',
+        '• ย้อนติดสลิป',
+        '• ย้อนติดประวัติเฟส',
+        '• อัดช็อตยิง'
+      ].join('\n'),
+      rulesCheck: [
+        '• เริ่มนับตั้งแต่เริ่มโทร ทีมโดนเช็คไม่เข้าสายแชร์จอ 5 นาทีปรับ',
+        '• จอดำ จอหลุด 2 นาทีไม่เข้าแชร์ต่อปรับ (ปิดจอพิมพ์ในกลุ่มเท่านั้น ห้ามพูดในสาย)',
+        '• สั่งปิดจอ = ไม่ค้านต่อแล้ว ค้านต้องเป็นอันดับแรกเท่านั้น',
+        '• ปิดจอไม่มีคลิปหลักฐานไม่ปรับ (แคปเป็นรูปไม่นับว่าเป็นหลักฐาน)',
+        '• เช็คทุกคนทีละคน = แชร์จอค้างไว้ทุกคน เล่นกี่คนแชร์ค้างไว้เท่านั้น ห้ามปิดจอ ‼️'
+      ].join('\n')
+    };
+
+    let currentData = loadData();
+    let ytPlayer = null;
+    let ytReady = false;
+    let isPlaying = false;
+    let autoplayTriggered = false;
+    let currentVideoId = extractYouTubeId(currentData.musicUrl) || 'jJbSmmPmHNM';
+
+    function loadData() {
+      try {
+        const saved = localStorage.getItem(STORAGE_KEY) || localStorage.getItem('sakolput_eiei_config_v1');
+        if (saved) {
+          return Object.assign({}, DEFAULT_DATA, JSON.parse(saved));
+        }
+      } catch (e) {}
+      return Object.assign({}, DEFAULT_DATA);
+    }
+
+    function showToast(msg) {
+      const toast = document.getElementById('toast');
+      if (!toast) return;
+      toast.textContent = msg;
+      toast.classList.add('show');
+      setTimeout(function() {
+        toast.classList.remove('show');
+      }, 2200);
+    }
+
+    function extractYouTubeId(url) {
+      if (!url) return '';
+      const trimmed = String(url).trim();
+      if (/^[a-zA-Z0-9_-]{11}$/.test(trimmed)) return trimmed;
+      const match = trimmed.match(/(?:youtu\.be\/|youtube\.com\/(?:watch\?v=|embed\/|shorts\/|live\/))([a-zA-Z0-9_-]{11})/);
+      return match ? match[1] : '';
+    }
+
+    function hexToRgb(hex) {
+      const clean = String(hex || '#7c3aed').replace('#', '');
+      if (clean.length !== 6) return '124, 58, 237';
+      const r = parseInt(clean.slice(0, 2), 16);
+      const g = parseInt(clean.slice(2, 4), 16);
+      const b = parseInt(clean.slice(4, 6), 16);
+      return r + ', ' + g + ', ' + b;
+    }
+
+    function applyDecorSettings(opts) {
+      const primary = opts.primaryColor || '#7c3aed';
+      const bgDark = opts.bgDarkColor || '#2e1065';
+      const opacityPct = Math.max(55, Math.min(100, Number(opts.cardOpacity != null ? opts.cardOpacity : 96)));
+      const blurPx = Math.max(0, Math.min(20, Number(opts.cardBlur != null ? opts.cardBlur : 0)));
+      const overlayPct = Math.max(0, Math.min(85, Number(opts.bgOverlay != null ? opts.bgOverlay : 35)));
+      const styleMode = opts.cardStyle || 'glass';
+      const wallpaper = opts.bgWallpaper || '';
+
+      document.documentElement.style.setProperty('--primary', primary);
+      document.documentElement.style.setProperty('--bg-gradient', 'linear-gradient(160deg, ' + bgDark + ' 0%, ' + primary + ' 100%)');
+      document.documentElement.style.setProperty('--card-bg', 'rgba(255, 255, 255, ' + (opacityPct / 100).toFixed(2) + ')');
+      document.documentElement.style.setProperty('--card-blur', blurPx + 'px');
+      document.documentElement.style.setProperty('--glow-color', 'rgba(' + hexToRgb(primary) + ', 0.45)');
+
+      document.body.classList.remove('style-glass', 'style-neon', 'style-soft');
+      document.body.classList.add('style-' + styleMode);
+
+      const wallEl = document.getElementById('bg-wallpaper');
+      const overlayEl = document.getElementById('bg-overlay');
+      if (wallEl) {
+        if (wallpaper) {
+          wallEl.style.backgroundImage = 'url("' + wallpaper.replace(/"/g, '&quot;') + '")';
+          wallEl.classList.add('active');
+        } else {
+          wallEl.style.backgroundImage = '';
+          wallEl.classList.remove('active');
+        }
+      }
+      if (overlayEl) {
+        overlayEl.style.background = wallpaper
+          ? 'rgba(14, 5, 34, ' + (overlayPct / 100).toFixed(2) + ')'
+          : 'rgba(14, 5, 34, 0)';
+      }
+
+      configureFx(opts.fxType || 'sparkle', Number(opts.fxDensity != null ? opts.fxDensity : 30), primary, opts.fxEmojis || '');
+    }
+
+    // ระบบเอฟเฟคแคนวาส (sparkle / snow / bubbles / sakura + รองรับอิโมจิที่กำหนดเอง)
+    let fxParticles = [];
+    let fxMode = 'sparkle';
+    let fxColor = '#e9d5ff';
+    let fxEmojiList = [];
+
+    function parseEmojiList(raw) {
+      if (!raw || !String(raw).trim()) return [];
+      const cleaned = String(raw).trim();
+      if (typeof Intl !== 'undefined' && Intl.Segmenter) {
+        const seg = new Intl.Segmenter('th', { granularity: 'grapheme' });
+        return Array.from(seg.segment(cleaned))
+          .map(function(s) { return s.segment.trim(); })
+          .filter(function(ch) { return ch && !/^[\s,;|]+$/.test(ch); });
+      }
+      return cleaned.split(/[\s,;|]+/).filter(Boolean);
+    }
+
+    function configureFx(type, density, primaryHex, customEmojis) {
+      fxMode = type || 'sparkle';
+      fxColor = primaryHex || '#e9d5ff';
+      fxEmojiList = parseEmojiList(customEmojis);
+      const hasEmojis = fxEmojiList.length > 0;
+      const count = fxMode === 'none' ? 0 : Math.max(8, Math.min(80, Number(density || 30)));
+      const w = window.innerWidth || 430;
+      const h = window.innerHeight || 800;
+      fxParticles = [];
+      for (let i = 0; i < count; i++) {
+        const emojiChar = hasEmojis ? fxEmojiList[i % fxEmojiList.length] : null;
+        fxParticles.push({
+          x: Math.random() * w,
+          y: Math.random() * h,
+          r: hasEmojis ? (14 + Math.random() * 10) : (fxMode === 'bubbles' ? (4 + Math.random() * 7) : (1.8 + Math.random() * 3.5)),
+          speedY: fxMode === 'bubbles' ? -(0.5 + Math.random() * 1.1) : (0.6 + Math.random() * 1.4),
+          speedX: (Math.random() - 0.5) * 0.9,
+          alpha: 0.4 + Math.random() * 0.55,
+          phase: Math.random() * Math.PI * 2,
+          rotSpeed: (Math.random() - 0.5) * 0.04,
+          emoji: emojiChar
+        });
+      }
+    }
+
+    (function initFxLoop() {
+      const canvas = document.getElementById('fx-canvas');
+      if (!canvas) return;
+      const ctx = canvas.getContext('2d');
+
+      function resize() {
+        canvas.width = window.innerWidth;
+        canvas.height = window.innerHeight;
+      }
+      resize();
+      window.addEventListener('resize', resize);
+
+      function step() {
+        ctx.clearRect(0, 0, canvas.width, canvas.height);
+        if (fxMode !== 'none' && fxParticles.length > 0) {
+          for (let i = 0; i < fxParticles.length; i++) {
+            const p = fxParticles[i];
+            p.phase += 0.03;
+            p.y += p.speedY;
+            p.x += p.speedX + Math.sin(p.phase) * 0.35;
+
+            if (p.speedY > 0 && p.y > canvas.height + 24) {
+              p.y = -24;
+              p.x = Math.random() * canvas.width;
+            } else if (p.speedY < 0 && p.y < -24) {
+              p.y = canvas.height + 24;
+              p.x = Math.random() * canvas.width;
+            }
+            if (p.x > canvas.width + 24) p.x = -24;
+            if (p.x < -24) p.x = canvas.width + 24;
+
+            ctx.save();
+            if (p.emoji) {
+              ctx.globalAlpha = p.alpha;
+              ctx.translate(p.x, p.y);
+              ctx.rotate(Math.sin(p.phase) * 0.28);
+              ctx.font = Math.round(p.r) + 'px "Prompt", "Apple Color Emoji", "Segoe UI Emoji", sans-serif';
+              ctx.textAlign = 'center';
+              ctx.textBaseline = 'middle';
+              ctx.fillText(p.emoji, 0, 0);
+            } else if (fxMode === 'sparkle') {
+              const twinkle = 0.35 + 0.65 * Math.abs(Math.sin(p.phase));
+              ctx.globalAlpha = p.alpha * twinkle;
+              ctx.fillStyle = '#ffffff';
+              ctx.beginPath();
+              ctx.arc(p.x, p.y, p.r * 0.75, 0, Math.PI * 2);
+              ctx.fill();
+            } else if (fxMode === 'snow') {
+              ctx.globalAlpha = p.alpha;
+              ctx.fillStyle = '#ffffff';
+              ctx.beginPath();
+              ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2);
+              ctx.fill();
+            } else if (fxMode === 'bubbles') {
+              ctx.globalAlpha = p.alpha * 0.7;
+              ctx.strokeStyle = 'rgba(255, 255, 255, 0.85)';
+              ctx.lineWidth = 1.4;
+              ctx.beginPath();
+              ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2);
+              ctx.stroke();
+            } else if (fxMode === 'sakura') {
+              ctx.globalAlpha = p.alpha * 0.85;
+              ctx.fillStyle = '#fbcfe8';
+              ctx.beginPath();
+              ctx.ellipse(p.x, p.y, p.r * 1.3, p.r * 0.7, p.phase, 0, Math.PI * 2);
+              ctx.fill();
+            }
+            ctx.restore();
+          }
+        }
+        requestAnimationFrame(step);
+      }
+      requestAnimationFrame(step);
+    })();
+
+    function renderAll() {
+      applyDecorSettings(currentData);
+
+      document.title = currentData.brandTitle.replace(/[^\u0E00-\u0E7Fa-zA-Z0-9\s]/g, '').trim() || 'Sakolput EiEi';
+      document.getElementById('display-brand-title').textContent = currentData.brandTitle;
+      document.getElementById('display-badge').textContent = currentData.badgeText;
+      document.getElementById('display-announce-title').textContent = currentData.brandTitle;
+      document.getElementById('display-announce-sub').textContent = currentData.announceSub;
+
+      const bannerBox = document.getElementById('banner-box');
+      if (currentData.bannerImage) {
+        bannerBox.innerHTML = '<img src="' + currentData.bannerImage + '" alt="Banner">';
+      } else {
+        bannerBox.innerHTML =
+          '<div class="banner-placeholder">' +
+            '<h2>' + currentData.brandTitle + '</h2>' +
+            '<p>' + currentData.announceSub + '</p>' +
+          '</div>';
+      }
+
+      document.getElementById('display-wallet-num').textContent = currentData.walletNum;
+      document.getElementById('display-wallet-name').textContent = currentData.walletName;
+      document.getElementById('display-wallet-fee').innerHTML = '<strong>⚠️ ค่าธรรมเนียม Wallet:</strong><br>' + currentData.walletFee;
+      document.getElementById('display-bank-label').textContent = currentData.bankLabel || 'ธนาคารกสิกรไทย (KBank)';
+      document.getElementById('display-bank-num').textContent = currentData.bankNum;
+      document.getElementById('display-bank-name').textContent = currentData.bankName;
+
+      // เรนเดอร์บัญชีธนาคารเพิ่มเติมที่ผู้ใช้พิมพ์ชื่อธนาคารเอง
+      const extraBankWrap = document.getElementById('custom-bank-list');
+      const bankLines = String(currentData.extraBanks || '')
+        .split('\n')
+        .map(function(l) { return l.trim(); })
+        .filter(Boolean);
+      extraBankWrap.innerHTML = bankLines.map(function(line) {
+        const parts = line.split('|').map(function(s) { return s.trim(); });
+        const bName = parts[0] || 'บัญชีธนาคาร';
+        const bNum = parts[1] || '';
+        const bHolder = parts[2] || '';
+        return (
+          '<div class="pay-item">' +
+            '<div>' +
+              '<div class="pay-bank">' + bName + '</div>' +
+              '<div class="pay-number">' + bNum + '</div>' +
+              (bHolder ? '<div class="pay-name">' + bHolder + '</div>' : '') +
+            '</div>' +
+            (bNum ? '<button type="button" class="copy-btn" onclick="copyText(\'' + bNum.replace(/'/g, "\\'") + '\')">คัดลอก</button>' : '') +
+          '</div>'
+        );
+      }).join('');
+
+      const qrBox = document.getElementById('qr-box');
+      if (currentData.qrImage) {
+        qrBox.innerHTML = '<img src="' + currentData.qrImage + '" alt="QR Code">';
+      } else {
+        qrBox.innerHTML = '<div class="qr-placeholder">ยังไม่ได้ตั้งค่ารูป QR Code (ตั้งค่าได้ในหน้าหลังบ้าน)</div>';
+      }
+
+      const mainLines = String(currentData.rulesMain || '').split('\n').map(function(l) { return l.trim(); }).filter(Boolean);
+      document.getElementById('rule-main').innerHTML = mainLines.map(function(l) { return '<div class="rule-item">' + l + '</div>'; }).join('');
+
+      document.getElementById('rule-dispute').innerHTML = '<div class="rule-highlight">' + (currentData.rulesDispute || '') + '</div>';
+
+      const checkLines = String(currentData.rulesCheck || '').split('\n').map(function(l) { return l.trim(); }).filter(Boolean);
+      document.getElementById('rule-check').innerHTML = checkLines.map(function(l) { return '<div class="rule-item">' + l + '</div>'; }).join('');
+
+      let contactHtml = '';
+      if (currentData.fbName || currentData.fbUrl) {
+        contactHtml +=
+          '<a href="' + (currentData.fbUrl || '#') + '" target="_blank" rel="noopener noreferrer" class="contact-item">' +
+            '<div class="contact-left">' +
+              '<div class="icon-box">FB</div>' +
+              '<div>' +
+                '<div class="contact-platform">Facebook</div>' +
+                '<div class="contact-handle">' + (currentData.fbName || 'Facebook') + '</div>' +
+              '</div>' +
+            '</div>' +
+            '<span>↗</span>' +
+          '</a>';
+      }
+      if (currentData.extraLabel || currentData.extraUrl) {
+        contactHtml +=
+          '<a href="' + (currentData.extraUrl || '#') + '" target="_blank" rel="noopener noreferrer" class="contact-item">' +
+            '<div class="contact-left">' +
+              '<div class="icon-box">★</div>' +
+              '<div>' +
+                '<div class="contact-platform">ช่องทางเพิ่มเติม</div>' +
+                '<div class="contact-handle">' + (currentData.extraLabel || 'กดเพื่อเปิดลิงก์') + '</div>' +
+              '</div>' +
+            '</div>' +
+            '<span>↗</span>' +
+          '</a>';
+      }
+      document.getElementById('contact-list').innerHTML = contactHtml || '<div class="rule-item">ยังไม่ได้เพิ่มช่องทางติดต่อ</div>';
+
+      const newVid = extractYouTubeId(currentData.musicUrl);
+      if (newVid && newVid !== currentVideoId) {
+        currentVideoId = newVid;
+        if (ytReady && ytPlayer && ytPlayer.loadVideoById) {
+          ytPlayer.loadVideoById(currentVideoId);
+        }
+      }
+    }
+
+    function openPinModal(ev) {
+      if (ev) ev.preventDefault();
+      const modal = document.getElementById('pin-modal');
+      const input = document.getElementById('pin-input');
+      input.value = '';
+      modal.classList.add('show');
+      setTimeout(function() { input.focus(); }, 60);
+    }
+
+    function closePinModal() {
+      document.getElementById('pin-modal').classList.remove('show');
+    }
+
+    function verifyPin() {
+      const input = document.getElementById('pin-input');
+      const entered = String(input.value || '').trim();
+      const expected = String(currentData.pin || '1234').trim();
+      if (entered === expected) {
+        closePinModal();
+        fillAdminForm();
+        openPage('admin');
+        showToast('เข้าสู่ระบบหลังบ้านแล้ว');
+      } else {
+        showToast('รหัสผ่านไม่ถูกต้อง (ค่าเริ่มต้น 1234)');
+        input.value = '';
+        input.focus();
+      }
+    }
+
+    function selectCardStyle(styleName, btnEl) {
+      document.querySelectorAll('.style-pill-btn').forEach(function(b) { b.classList.remove('active'); });
+      if (btnEl) btnEl.classList.add('active');
+      document.getElementById('adm-card-style-val').value = styleName;
+      livePreviewDecor();
+    }
+
+    function livePreviewDecor() {
+      const opEl = document.getElementById('adm-card-opacity');
+      const blEl = document.getElementById('adm-card-blur');
+      const ovEl = document.getElementById('adm-bg-overlay');
+      const fxEl = document.getElementById('adm-fx-type');
+      const fdEl = document.getElementById('adm-fx-density');
+
+      const opacityVal = opEl ? Number(opEl.value) : currentData.cardOpacity;
+      const blurVal = blEl ? Number(blEl.value) : currentData.cardBlur;
+      const overlayVal = ovEl ? Number(ovEl.value) : currentData.bgOverlay;
+      const fxTypeVal = fxEl ? fxEl.value : currentData.fxType;
+      const fxDensityVal = fdEl ? Number(fdEl.value) : currentData.fxDensity;
+      const feEl = document.getElementById('adm-fx-emojis');
+      const fxEmojisVal = feEl ? feEl.value : (currentData.fxEmojis || '');
+
+      if (document.getElementById('val-card-opacity')) document.getElementById('val-card-opacity').textContent = opacityVal + '%';
+      if (document.getElementById('val-card-blur')) document.getElementById('val-card-blur').textContent = blurVal + 'px';
+      if (document.getElementById('val-bg-overlay')) document.getElementById('val-bg-overlay').textContent = overlayVal + '%';
+      if (document.getElementById('val-fx-density')) document.getElementById('val-fx-density').textContent = String(fxDensityVal);
+
+      const bgUrlInput = document.getElementById('adm-bg-url') ? document.getElementById('adm-bg-url').value.trim() : '';
+      const activeWallpaper = bgUrlInput || currentData.bgWallpaper || '';
+
+      applyDecorSettings({
+        primaryColor: document.getElementById('adm-primary') ? document.getElementById('adm-primary').value : currentData.primaryColor,
+        bgDarkColor: document.getElementById('adm-bg-dark') ? document.getElementById('adm-bg-dark').value : currentData.bgDarkColor,
+        cardStyle: document.getElementById('adm-card-style-val') ? document.getElementById('adm-card-style-val').value : currentData.cardStyle,
+        cardOpacity: opacityVal,
+        cardBlur: blurVal,
+        bgWallpaper: activeWallpaper,
+        bgOverlay: overlayVal,
+        fxType: fxTypeVal,
+        fxDensity: fxDensityVal,
+        fxEmojis: fxEmojisVal
+      });
+    }
+
+    function fillAdminForm() {
+      document.getElementById('adm-primary').value = currentData.primaryColor;
+      document.getElementById('adm-bg-dark').value = currentData.bgDarkColor;
+      if (!document.getElementById('adm-card-style-val')) {
+        const hidden = document.createElement('input');
+        hidden.type = 'hidden';
+        hidden.id = 'adm-card-style-val';
+        document.body.appendChild(hidden);
+      }
+      document.getElementById('adm-card-style-val').value = currentData.cardStyle || 'glass';
+      document.querySelectorAll('.style-pill-btn').forEach(function(b) {
+        b.classList.toggle('active', b.getAttribute('data-style') === (currentData.cardStyle || 'glass'));
+      });
+
+      document.getElementById('adm-card-opacity').value = currentData.cardOpacity != null ? currentData.cardOpacity : 96;
+      document.getElementById('adm-card-blur').value = currentData.cardBlur != null ? currentData.cardBlur : 0;
+      document.getElementById('adm-bg-url').value = currentData.bgWallpaper && currentData.bgWallpaper.indexOf('data:') === 0 ? '' : (currentData.bgWallpaper || '');
+      document.getElementById('adm-bg-overlay').value = currentData.bgOverlay != null ? currentData.bgOverlay : 35;
+      document.getElementById('adm-fx-type').value = currentData.fxType || 'sparkle';
+      document.getElementById('adm-fx-density').value = currentData.fxDensity != null ? currentData.fxDensity : 30;
+      document.getElementById('adm-fx-emojis').value = currentData.fxEmojis || '';
+
+      document.getElementById('adm-brand').value = currentData.brandTitle;
+      document.getElementById('adm-sub').value = currentData.announceSub;
+      document.getElementById('adm-banner-url').value = currentData.bannerImage.indexOf('data:') === 0 ? '' : currentData.bannerImage;
+      document.getElementById('adm-wallet-num').value = currentData.walletNum;
+      document.getElementById('adm-wallet-name').value = currentData.walletName;
+      document.getElementById('adm-wallet-fee').value = currentData.walletFee;
+      document.getElementById('adm-bank-label').value = currentData.bankLabel || 'ธนาคารกสิกรไทย (KBank)';
+      document.getElementById('adm-bank-num').value = currentData.bankNum;
+      document.getElementById('adm-bank-name').value = currentData.bankName;
+      document.getElementById('adm-extra-banks').value = currentData.extraBanks || '';
+      document.getElementById('adm-qr-url').value = currentData.qrImage.indexOf('data:') === 0 ? '' : currentData.qrImage;
+      document.getElementById('adm-fb-name').value = currentData.fbName;
+      document.getElementById('adm-fb-url').value = currentData.fbUrl;
+      document.getElementById('adm-extra-label').value = currentData.extraLabel;
+      document.getElementById('adm-extra-url').value = currentData.extraUrl;
+      document.getElementById('adm-music-url').value = currentData.musicUrl;
+      document.getElementById('adm-rules-main').value = currentData.rulesMain;
+      document.getElementById('adm-rules-dispute').value = currentData.rulesDispute;
+      document.getElementById('adm-rules-check').value = currentData.rulesCheck;
+      document.getElementById('adm-pin').value = currentData.pin;
+      livePreviewDecor();
+    }
+
+    function applyPreset(theme, btnEl) {
+      document.querySelectorAll('.preset-btn').forEach(function(b) { b.classList.remove('active'); });
+      if (btnEl) btnEl.classList.add('active');
+      const presets = {
+        purple: { primary: '#7c3aed', dark: '#2e1065' },
+        pink:   { primary: '#db2777', dark: '#4c0519' },
+        blue:   { primary: '#2563eb', dark: '#172554' },
+        dark:   { primary: '#52525b', dark: '#09090b' }
+      };
+      const p = presets[theme] || presets.purple;
+      document.getElementById('adm-primary').value = p.primary;
+      document.getElementById('adm-bg-dark').value = p.dark;
+      livePreviewDecor();
+    }
+
+    function handleImageUpload(event, target) {
+      const file = event.target.files && event.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = function(e) {
+        const img = new Image();
+        img.onload = function() {
+          const canvas = document.createElement('canvas');
+          const maxW = target === 'bg' ? 1080 : (target === 'banner' ? 800 : 500);
+          const scale = Math.min(1, maxW / img.width);
+          canvas.width = img.width * scale;
+          canvas.height = img.height * scale;
+          const ctx = canvas.getContext('2d');
+          ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
+          const compressed = canvas.toDataURL('image/jpeg', 0.75);
+          if (target === 'banner') {
+            currentData.bannerImage = compressed;
+            document.getElementById('adm-banner-url').value = '';
+          } else if (target === 'qr') {
+            currentData.qrImage = compressed;
+            document.getElementById('adm-qr-url').value = '';
+          } else if (target === 'bg') {
+            currentData.bgWallpaper = compressed;
+            document.getElementById('adm-bg-url').value = '';
+            livePreviewDecor();
+          }
+          showToast('อัปโหลดรูปพร้อมบันทึกแล้ว');
+        };
+        img.src = e.target.result;
+      };
+      reader.readAsDataURL(file);
+    }
+
+    function saveAdminSettings() {
+      const bannerUrlInput = document.getElementById('adm-banner-url').value.trim();
+      const qrUrlInput = document.getElementById('adm-qr-url').value.trim();
+      const bgUrlInput = document.getElementById('adm-bg-url').value.trim();
+
+      currentData.primaryColor = document.getElementById('adm-primary').value;
+      currentData.bgDarkColor = document.getElementById('adm-bg-dark').value;
+      currentData.cardStyle = document.getElementById('adm-card-style-val') ? document.getElementById('adm-card-style-val').value : 'glass';
+      currentData.cardOpacity = Number(document.getElementById('adm-card-opacity').value);
+      currentData.cardBlur = Number(document.getElementById('adm-card-blur').value);
+      currentData.bgOverlay = Number(document.getElementById('adm-bg-overlay').value);
+      currentData.fxType = document.getElementById('adm-fx-type').value;
+      currentData.fxDensity = Number(document.getElementById('adm-fx-density').value);
+      currentData.fxEmojis = document.getElementById('adm-fx-emojis') ? document.getElementById('adm-fx-emojis').value.trim() : '';
+
+      if (bgUrlInput) {
+        currentData.bgWallpaper = bgUrlInput;
+      } else if (!document.getElementById('adm-bg-file').files.length && document.getElementById('adm-bg-url').value === '') {
+        currentData.bgWallpaper = '';
+      }
+
+      currentData.brandTitle = document.getElementById('adm-brand').value.trim() || DEFAULT_DATA.brandTitle;
+      currentData.announceSub = document.getElementById('adm-sub').value.trim() || DEFAULT_DATA.announceSub;
+      if (bannerUrlInput) currentData.bannerImage = bannerUrlInput;
+      if (qrUrlInput) currentData.qrImage = qrUrlInput;
+
+      currentData.walletNum = document.getElementById('adm-wallet-num').value.trim();
+      currentData.walletName = document.getElementById('adm-wallet-name').value.trim();
+      currentData.walletFee = document.getElementById('adm-wallet-fee').value.trim();
+      currentData.bankLabel = document.getElementById('adm-bank-label').value.trim() || 'ธนาคาร';
+      currentData.bankNum = document.getElementById('adm-bank-num').value.trim();
+      currentData.bankName = document.getElementById('adm-bank-name').value.trim();
+      currentData.extraBanks = document.getElementById('adm-extra-banks').value;
+
+      currentData.fbName = document.getElementById('adm-fb-name').value.trim();
+      currentData.fbUrl = document.getElementById('adm-fb-url').value.trim();
+      currentData.extraLabel = document.getElementById('adm-extra-label').value.trim();
+      currentData.extraUrl = document.getElementById('adm-extra-url').value.trim();
+
+      currentData.musicUrl = document.getElementById('adm-music-url').value.trim();
+      currentData.rulesMain = document.getElementById('adm-rules-main').value;
+      currentData.rulesDispute = document.getElementById('adm-rules-dispute').value;
+      currentData.rulesCheck = document.getElementById('adm-rules-check').value;
+      currentData.pin = document.getElementById('adm-pin').value.trim() || '1234';
+
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(currentData));
+      } catch (e) {
+        showToast('รูปใหญ่เกินพื้นที่เบราว์เซอร์ แนะนำใช้ลิงก์รูปแทน');
+      }
+
+      renderAll();
+      showToast('บันทึกข้อมูลเรียบร้อยแล้ว');
+    }
+
+    function exportConfigJson() {
+      const blob = new Blob([JSON.stringify(currentData, null, 2)], { type: 'application/json' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = 'sakolput-config.json';
+      a.click();
+      URL.revokeObjectURL(url);
+      showToast('ส่งออกไฟล์ตั้งค่าแล้ว');
+    }
+
+    function importConfigJson(event) {
+      const file = event.target.files && event.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = function(e) {
+        try {
+          const imported = JSON.parse(e.target.result);
+          currentData = Object.assign({}, DEFAULT_DATA, imported);
+          localStorage.setItem(STORAGE_KEY, JSON.stringify(currentData));
+          fillAdminForm();
+          renderAll();
+          showToast('นำเข้าข้อมูลสำเร็จ');
+        } catch (err) {
+          showToast('ไฟล์ตั้งค่าไม่ถูกต้อง');
+        }
+      };
+      reader.readAsText(file);
+    }
+
+    function resetToDefault() {
+      localStorage.removeItem(STORAGE_KEY);
+      currentData = Object.assign({}, DEFAULT_DATA);
+      fillAdminForm();
+      renderAll();
+      showToast('คืนค่าเริ่มต้นเรียบร้อย');
+    }
+
+    function updateClock() {
+      const now = new Date();
+      const timeStr = now.toLocaleTimeString('th-TH', { hour12: false });
+      const days = ['อาทิตย์', 'จันทร์', 'อังคาร', 'พุธ', 'พฤหัสบดี', 'ศุกร์', 'เสาร์'];
+      const months = ['ม.ค.', 'ก.พ.', 'มี.ค.', 'เม.ย.', 'พ.ค.', 'มิ.ย.', 'ก.ค.', 'ส.ค.', 'ก.ย.', 'ต.ค.', 'พ.ย.', 'ธ.ค.'];
+      const dateStr = 'วัน' + days[now.getDay()] + 'ที่ ' + now.getDate() + ' ' + months[now.getMonth()];
+      document.getElementById('live-time').textContent = timeStr;
+      document.getElementById('live-date').textContent = dateStr;
+    }
+    setInterval(updateClock, 1000);
+    updateClock();
+
+    function openPage(pageName) {
+      document.querySelectorAll('.page').forEach(function(p) { p.classList.remove('active'); });
+      const target = document.getElementById('page-' + pageName);
+      if (target) target.classList.add('active');
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    function copyText(text) {
+      if (!text) return;
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(text).then(function() {
+          showToast('คัดลอกเรียบร้อยแล้ว');
+        }).catch(function() {
+          showToast('คัดลอก: ' + text);
+        });
+      } else {
+        showToast('คัดลอก: ' + text);
+      }
+    }
+
+    function toggleRule(id, headerEl) {
+      const body = document.getElementById(id);
+      const arrow = headerEl.querySelector('span');
+      body.classList.toggle('hidden');
+      arrow.textContent = body.classList.contains('hidden') ? '▼' : '▲';
+    }
+
+    // YouTube Music API
+    const tag = document.createElement('script');
+    tag.src = 'https://www.youtube.com/iframe_api';
+    document.head.appendChild(tag);
+
+    function tryStartAutoplay() {
+      if (!ytReady || !ytPlayer || !ytPlayer.playVideo) return;
+      try {
+        ytPlayer.unMute();
+        ytPlayer.setVolume(100);
+        ytPlayer.playVideo();
+      } catch (e) {}
+    }
+
+    window.onYouTubeIframeAPIReady = function() {
+      ytPlayer = new YT.Player('yt-player', {
+        height: '1',
+        width: '1',
+        videoId: currentVideoId,
+        playerVars: {
+          autoplay: 1,
+          loop: 1,
+          playlist: currentVideoId,
+          playsinline: 1
+        },
+        events: {
+          onReady: function() {
+            ytReady = true;
+            tryStartAutoplay();
+          },
+          onStateChange: function(event) {
+            const btn = document.getElementById('music-btn');
+            if (event.data === YT.PlayerState.PLAYING) {
+              isPlaying = true;
+              autoplayTriggered = true;
+              btn.classList.add('playing');
+            } else if (event.data === YT.PlayerState.PAUSED || event.data === YT.PlayerState.ENDED) {
+              isPlaying = false;
+              btn.classList.remove('playing');
+            }
+          }
+        }
+      });
+    };
+
+    function handleFirstInteraction() {
+      if (autoplayTriggered) return;
+      autoplayTriggered = true;
+      tryStartAutoplay();
+    }
+
+    document.addEventListener('touchstart', handleFirstInteraction, { passive: true });
+    document.addEventListener('click', handleFirstInteraction);
+
+    function toggleMusic() {
+      if (!ytReady || !ytPlayer || !ytPlayer.playVideo) {
+        showToast('กำลังเตรียมตัวเล่นเพลง...');
+        return;
+      }
+      if (isPlaying) {
+        ytPlayer.pauseVideo();
+      } else {
+        ytPlayer.unMute();
+        ytPlayer.setVolume(100);
+        ytPlayer.playVideo();
+      }
+    }
+
+    function checkAdminRoute() {
+      var path = (window.location.pathname || '').replace(/\/+$/, '');
+      var hash = window.location.hash || '';
+      var search = window.location.search || '';
+      if (
+        /\/admin$/i.test(path) ||
+        hash === '#admin' ||
+        search.indexOf('admin') !== -1
+      ) {
+        openPinModal();
+      }
+    }
+
+    window.addEventListener('hashchange', checkAdminRoute);
+    window.addEventListener('popstate', checkAdminRoute);
+
+    renderAll();
+    checkAdminRoute();
+  </script>
+</body>
+</html>
